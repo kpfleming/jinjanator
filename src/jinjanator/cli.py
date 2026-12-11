@@ -321,7 +321,11 @@ def render_command(
         """
         input_data_f = None
     else:
-        input_data_f = stdin if args.data is None or str(args.data) == "-" else args.data.open()
+        input_data_f = (
+            stdin
+            if args.data is None or str(args.data) == "-"
+            else args.data.open(encoding="utf-8")
+        )
 
     fmt = validate_format_options(available_formats[args.format], args.format_options)
 
@@ -371,7 +375,7 @@ def render_command(
         raise
 
     if args.output_file:
-        with args.output_file.open("w") as f:
+        with args.output_file.open("w", encoding="utf-8") as f:
             f.write(result)
             f.close()
         return ""
