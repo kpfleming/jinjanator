@@ -8,7 +8,8 @@ on:
         required: true
         type: string
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: release
@@ -21,14 +22,22 @@ defaults:
 jobs:
   release:
     runs-on: ubuntu-24.04-arm
-    permissions:
-      contents: write
     env:
       VERSION: ${{ inputs.version }}
 
     steps:
+      - uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        id: app-token
+        with:
+          client-id: ${{ vars.RELEASE_MAKER_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_MAKER_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: jinjanator
+          permission-contents: write
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          token: ${{ steps.app-token.outputs.token }}
           ref: main
           fetch-depth: 0
           show-progress: false
@@ -60,7 +69,7 @@ jobs:
 
       - name: Push release commit and tag
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
             push --atomic origin HEAD:refs/heads/main "refs/tags/$VERSION"
@@ -71,7 +80,7 @@ jobs:
 
       - name: Create draft release
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           gh release create "$VERSION" --verify-tag --draft \
             --title "Version $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
