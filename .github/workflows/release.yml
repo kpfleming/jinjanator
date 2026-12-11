@@ -1,0 +1,77 @@
+name: Prepare release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number of the new release
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04-arm
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          show-progress: false
+          persist-credentials: false
+
+      - name: Validate version
+        run: |
+          if [[ ! "$VERSION" =~ ^[0-9][a-zA-Z0-9._!+-]*$ ]]; then
+            echo "::error::Invalid release version: $VERSION"
+            exit 1
+          fi
+          git check-ref-format "refs/tags/$VERSION"
+          if git show-ref --verify --quiet "refs/tags/$VERSION"; then
+            echo "::error::Tag $VERSION already exists"
+            exit 1
+          fi
+
+      - name: Install Hatch
+        run: pipx install --force hatch
+
+      - name: Prepare release commit and tag
+        run: |
+          hatch changelog:release "$VERSION"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          git commit -m "Prepare version $VERSION"
+          git tag -- "$VERSION"
+
+      - name: Push release commit and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git -c credential.helper= -c 'credential.helper=!gh auth git-credential' \
+            push --atomic origin HEAD:refs/heads/main "refs/tags/$VERSION"
+
+      - name: Extract release notes
+        run: |
+          perl workflow-support/extract_changelog.pl "$VERSION" > "$RUNNER_TEMP/release-notes.md"
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" --verify-tag --draft \
+            --title "Version $VERSION" --notes-file "$RUNNER_TEMP/release-notes.md"
