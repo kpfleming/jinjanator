@@ -551,6 +551,11 @@ def extra_tests():
 ```
 
 <!-- fancy-readme end -->
+## Release notes
+
+To print a release's changelog section, run
+`workflow-support/extract_changelog.pl 26.3.0` from the repository.
+
 ## Chat
 
 If you'd like to chat with the jinjanator community, join us on
