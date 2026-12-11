@@ -28,6 +28,13 @@ See https://github.com/kpfleming/jinjanator/blob/main/.github/CONTRIBUTING.md#ch
 
 <!-- towncrier release notes start -->
 
+## [26.4.0](https://github.com/kpfleming/jinjanator/tree/26.4.0) - 2026-12-11
+
+### Fixes
+
+- Read the data file and write the output file (`-o`) as UTF-8, like the template, instead of in the locale encoding, which broke non-ASCII text on Windows.
+  
+
 ## [26.3.0](https://github.com/kpfleming/jinjanator/tree/26.3.0) - 2026-10-27
 
 ### Changes
