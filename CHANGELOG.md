@@ -28,6 +28,10 @@ See https://github.com/kpfleming/jinjanator/blob/main/.github/CONTRIBUTING.md#ch
 
 <!-- towncrier release notes start -->
 
+## [26.4.1](https://github.com/kpfleming/jinjanator/tree/26.4.1) - 2026-12-12
+No significant changes.
+
+
 ## [26.4.0](https://github.com/kpfleming/jinjanator/tree/26.4.0) - 2026-12-11
 
 ### Fixes
